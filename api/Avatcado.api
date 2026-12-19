@@ -18,7 +18,7 @@ Avatcado | conformsTo Swift.Sendable
 Avatcado | conformsTo Swift.SendableMetatype
 Avatcado | struct Avatcado
 Avatcado.eori | var eori: EORI { get }
-Avatcado.init(apiKey:baseURL:timeout:totalTimeout:maxRetries:maxRetryDelay:transport:onAttempt:) | init(apiKey: String, baseURL: String = "https://api.avatcado.com", timeout: Duration = .seconds(10), totalTimeout: Duration = .seconds(30), maxRetries: Int = 0, maxRetryDelay: Duration = .seconds(5), transport: any HTTPTransport = URLSessionTransport(), onAttempt: @escaping (Attempt) -> Void = { _ in }) throws
+Avatcado.init(apiKey:baseURL:timeout:totalTimeout:maxRetries:maxRetryDelay:transport:onAttempt:) | init(apiKey: String, baseURL: String = "https://api.avatcado.com", timeout: Duration = .seconds(10), totalTimeout: Duration = .seconds(30), maxRetries: Int = 0, maxRetryDelay: Duration = .seconds(5), transport: any HTTPTransport = URLSessionTransport(), onAttempt: @escaping @Sendable (Attempt) -> Void = { _ in }) throws
 Avatcado.rates | var rates: Rates { get }
 Avatcado.vat | var vat: VAT { get }
 Avatcado.webhooks | var webhooks: Webhooks { get }
