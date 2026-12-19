@@ -9,7 +9,7 @@ import Testing
 
 // The protocol supplies headers and an apparently complete rejection but
 // never finishes the response. No request is sent to a listener.
-private final class StalledProtocol: URLProtocol, @unchecked Sendable {
+private final class StalledProtocol: URLProtocol {
   override class func canInit(with request: URLRequest) -> Bool { true }
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
   override func stopLoading() {}
@@ -26,6 +26,11 @@ private final class StalledProtocol: URLProtocol, @unchecked Sendable {
     client?.urlProtocol(self, didLoad: burst.body)
   }
 }
+
+// Only Darwin's URLProtocol declares this conformance.
+#if !canImport(FoundationNetworking)
+  extension StalledProtocol: @unchecked Sendable {}
+#endif
 
 @Test func stalledRefusalPreservesStatusWithoutAuthorizingRetry() async throws {
   let attempts = AsyncStream<Attempt>.makeStream()
