@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+* Preserve HTTP refusals when a response body stalls at the attempt deadline. Incomplete responses cannot authorize a write retry.
+* Reject trailing commas in JSON before accepting an answer, verifying an event or deciding to retry a submission.
+
 ## 0.1.0
 
 * Added a server-side Swift client for VAT, Australian GST, EORI, rates, batches and all webhook management operations.

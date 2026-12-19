@@ -14,6 +14,9 @@ enum WireKeys {
       let start = offset
       offset += 1
       switch bytes[start] {
+      case 44:  // Foundation accepts a trailing comma in an object or array.
+        while offset < bytes.count && [9, 10, 13, 32].contains(bytes[offset]) { offset += 1 }
+        guard offset < bytes.count, bytes[offset] != 125, bytes[offset] != 93 else { return false }
       case 123:  // {
         guard objects.count < 128 else { return false }
         objects.append([])
