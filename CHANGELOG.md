@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 * Added a server-side Swift client for VAT, Australian GST, EORI, rates, batches and all webhook management operations.
 * Added async/await, structured cancellation, Codable models, signed callback verification, rate limits and bounded retries.
 * Added an actor-based mock, checkout application, shared contract checks and isolated SwiftPM installation tests.

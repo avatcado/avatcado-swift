@@ -12,7 +12,7 @@ Validate VAT, Australian GST and EORI numbers, retrieve VAT rates, submit checks
 
 ## Install with Swift Package Manager
 
-**0.1.0 is a release candidate.** A public release tag is pending. To try it locally, follow [the source installation guide](CONTRIBUTING.md). Once the tag is available, add this package dependency to `Package.swift`.
+This guide covers 0.1.0. Add this dependency to `Package.swift`. For local builds, see [the source installation guide](CONTRIBUTING.md).
 
 ```swift-package
 .package(url: "https://github.com/avatcado/avatcado-swift.git", from: "0.1.0")
@@ -38,7 +38,7 @@ func offlineDemo() async throws {
 
 ### First test request
 
-[Create a free account](https://www.avatcado.com/sign-up), generate an `avat_test_` key and supply it through `AVATCADO_TEST_KEY` on the server. After package release, run the checkout example with `swift run --package-path Examples/Checkout Checkout --test`. It validates one synthetic number. Omit `--test` to use only offline fixtures.
+[Create a free account](https://www.avatcado.com/sign-up), generate an `avat_test_` key and supply it through `AVATCADO_TEST_KEY` on the server. Run the checkout example with `swift run --package-path Examples/Checkout Checkout --test`. It validates one synthetic number. Omit `--test` to use only offline fixtures.
 
 **Never embed Avatcado keys or webhook secrets in distributed apps.** Authenticate the app to your own backend, authorize each requested action, apply rate limits and return only the fields the app needs. The SDK never discovers credentials automatically.
 
