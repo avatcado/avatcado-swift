@@ -1,5 +1,7 @@
 # Avatcado for Swift
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-swift/actions/workflows/ci.yml)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138)
 [![MIT](https://img.shields.io/badge/license-MIT-126544)](LICENSE)
