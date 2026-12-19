@@ -184,3 +184,15 @@ private func terminalWrite(_ body: String, headers: [String: String] = [:]) asyn
   #expect(result.meta.sourceStatus.rawValue == "future_status")
   #expect(!result.data.valid)
 }
+
+@Test func trailingCommasNeverAuthorizeARetryOrSettleAVATCheck() async throws {
+  let refusal = String(decoding: burst.body, as: UTF8.self)
+  try await terminalWrite(String(refusal.dropLast()) + ", \n}", headers: ["Retry-After": "0"])
+  try await terminalWrite(
+    String(refusal.dropLast()) + #","future":[true, ]}"#, headers: ["Retry-After": "0"])
+  let invalid = String(negative.dropLast()) + ",}"
+  try await malformed { try await response(invalid).vat.validate(number) }
+  let valid = String(negative.dropLast()) + #","future":"comma,} and ,]"}"#
+  let result = try await response(valid).vat.validate(number)
+  #expect(!result.data.valid)
+}

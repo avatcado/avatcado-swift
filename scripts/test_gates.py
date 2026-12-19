@@ -135,10 +135,10 @@ class SafetyTests(unittest.TestCase):
             "invalidEventsNeverLeakInputs",
             "overallBudgetStopsWaiting",
         ]
-        names.extend(f"anotherTest{number}" for number in range(22))
+        names.extend(f"anotherTest{number}" for number in range(25))
         report = self.root / "tests.xml"
         report.write_text(
-            '<testsuites><testsuite tests="28" errors="0" failures="0" skipped="0">'
+            '<testsuites><testsuite tests="31" errors="0" failures="0" skipped="0">'
             + "".join(f'<testcase name="{name}()"/>' for name in names)
             + "</testsuite></testsuites>"
         )
