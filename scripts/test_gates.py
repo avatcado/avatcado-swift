@@ -1,13 +1,19 @@
 """Guard the candidate step against missing tests and damaged source archives."""
 
+import json
+import signal
+import subprocess
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
+import verify
 from offline import PINS, ROOT, install_dependency, stage_sources
 from verify import check_report, extract_package
 
+import api
 from api import check_api, surface
 
 
@@ -15,11 +21,102 @@ class SafetyTests(unittest.TestCase):
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
-        self.root = Path(work.name)
+        self.root = Path(work.name).resolve()
 
     def test_missing_suite(self):
         with self.assertRaises(RuntimeError):
             check_report(self.root / "missing.xml")
+
+    def test_in_repository_checkout_uses_this_source_even_before_a_tag(self):
+        manifest = (ROOT / "Examples/Checkout/Package.swift").read_text()
+        self.assertIn('.package(name: "avatcado-swift", path: "../..")', manifest)
+        self.assertNotIn(".package(url:", manifest)
+        self.assertIn(
+            "/Examples/Checkout", (ROOT / ".github/dependabot.yml").read_text()
+        )
+
+    def test_extracted_consumer_uses_only_the_installed_package(self):
+        manifest = (ROOT / "Examples/Checkout/Package.swift").read_text()
+        clean = verify.consumer_manifest(manifest)
+        self.assertIn('.package(path: "../avatcado-swift")', clean)
+        self.assertNotIn("../..", clean)
+        self.assertIn(verify.DEPENDENCY, (ROOT / "README.md").read_text())
+        for bad in [
+            manifest + manifest,
+            manifest.replace("../..", ".."),
+            manifest.replace(verify.LOCAL, verify.DEPENDENCY),
+        ]:
+            with self.assertRaises(RuntimeError):
+                verify.consumer_manifest(bad)
+
+    @patch("sys.stderr")
+    def test_only_linux_symbol_graph_segfault_can_retry_once(self, errors):
+        output = self.root / ".build/triple/symbolgraph/Avatcado.symbols.json"
+        output.parent.mkdir(parents=True)
+        graph = {
+            "symbols": [
+                {
+                    "identifier": {"precise": "1"},
+                    "pathComponents": ["A"],
+                    "declarationFragments": [{"spelling": "struct A"}],
+                }
+            ],
+            "relationships": [],
+        }
+        (self.root / "api").mkdir()
+        (self.root / "api/Avatcado.api").write_text(surface(graph))
+
+        def dump(command, *, cwd, check):
+            self.assertTrue(check)
+            self.assertEqual(cwd, self.root)
+            self.assertEqual(
+                command[-2:], ["dump-symbol-graph", "--skip-synthesized-members"]
+            )
+            self.assertFalse(output.exists())
+            output.write_text(json.dumps(graph))
+            if command[command.index("-j") + 1] == "2":
+                raise subprocess.CalledProcessError(-signal.SIGSEGV, command)
+
+        with (
+            patch.object(api, "ROOT", self.root),
+            patch("sys.platform", "linux"),
+            patch("subprocess.run", side_effect=dump) as run,
+        ):
+            api.verify()
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_args.args[0][3], "1")
+            errors.write.assert_called()
+            (self.root / "api/Avatcado.api").write_text("different")
+            with self.assertRaisesRegex(RuntimeError, "baseline"):
+                api.verify()
+            self.assertEqual(run.call_count, 4)
+
+    @patch("sys.stderr")
+    def test_graph_errors_do_not_accept_stale_output_or_skip_comparison(self, _errors):
+        output = self.root / ".build/triple/symbolgraph/Avatcado.symbols.json"
+        output.parent.mkdir(parents=True)
+        crash = subprocess.CalledProcessError(-signal.SIGSEGV, ["swift"])
+        for platform, result, count in [
+            ("darwin", crash, 1),
+            ("linux", subprocess.CalledProcessError(1, ["swift"]), 1),
+            ("linux", crash, 2),
+        ]:
+            with (
+                patch.object(api, "ROOT", self.root),
+                patch("sys.platform", platform),
+                patch("subprocess.run", side_effect=result) as run,
+            ):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    api.verify()
+                self.assertEqual(run.call_count, count)
+        output.write_text("{}")
+        with (
+            patch.object(api, "ROOT", self.root),
+            patch("sys.platform", "linux"),
+            patch("subprocess.run", side_effect=[crash, None]),
+            self.assertRaisesRegex(RuntimeError, "fresh"),
+        ):
+            api.verify()
 
     def test_skipped_test(self):
         report = self.root / "tests.xml"
@@ -45,7 +142,9 @@ class SafetyTests(unittest.TestCase):
             + "".join(f'<testcase name="{name}()"/>' for name in names)
             + "</testsuite></testsuites>"
         )
-        with self.assertRaisesRegex(RuntimeError, "ambiguousRateLimitsCannotRepeatWrites"):
+        with self.assertRaisesRegex(
+            RuntimeError, "ambiguousRateLimitsCannotRepeatWrites"
+        ):
             check_report(report)
 
     def test_damaged_source(self):

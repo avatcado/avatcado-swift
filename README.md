@@ -12,13 +12,13 @@ Validate VAT, Australian GST and EORI numbers, retrieve VAT rates, submit checks
 
 ## Install with Swift Package Manager
 
-This guide covers 0.1.0. Add this dependency to `Package.swift`. For local builds, see [the source installation guide](CONTRIBUTING.md).
+This guide covers 0.1.0. You can [run the checkout example](Examples/Checkout) directly from a clone. Once the release tag is available, add this dependency to your own `Package.swift`.
 
 ```swift-package
 .package(url: "https://github.com/avatcado/avatcado-swift.git", from: "0.1.0")
 ```
 
-Add `.product(name: "Avatcado", package: "avatcado-swift")` to your server target. See the [complete manifest](Examples/Checkout/Package.swift). Apple platforms use CryptoKit. Linux uses Apple's Swift Crypto. Use Swift 6.2.1 on macOS or Swift 6.4.4 on Linux.
+Add `.product(name: "Avatcado", package: "avatcado-swift")` to your server target. The [example manifest](Examples/Checkout/Package.swift) uses the package from the repository root. Apple platforms use CryptoKit. Linux uses Apple's Swift Crypto. Use Swift 6.2.1 on macOS or Swift 6.4.4 on Linux.
 
 ### First check, entirely offline
 

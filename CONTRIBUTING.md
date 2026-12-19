@@ -13,7 +13,9 @@ python3 -B scripts/verify.py --out .build/dist
 
 Use a fresh output directory for each candidate. The verification script runs strict formatting, Swift Testing and symbol checks. It builds an archive, extracts it into a temporary directory, installs that copy through SwiftPM and runs the checkout and all README examples. A separate local service checks every operation, verified callback, redirect policy and in-flight cancellation. A missing test or invalid archive blocks candidate generation. The [offline portable build](docs/offline.md) verifies pinned dependency sources independently.
 
-To run the example from an unpublished checkout, copy `Examples/Checkout` to a sibling folder and replace its URL dependency with `.package(path: "../avatcado-swift")`. Run `swift run Checkout` there. The automated verification performs this substitution in a temporary project.
+Run `swift run --package-path Examples/Checkout Checkout` from the repository root. The example uses the local SDK even when no tag exists. Verification copies the app to a temporary directory and points it at the independently extracted package. Both manifests stay in the weekly Swift dependency checks.
+
+If SwiftPM itself stops with a segmentation fault during Linux symbol extraction, the checker discards the incomplete graph and tries once with a single job. A missing graph, another crash or any API difference still fails verification.
 
 ## Review a change
 
