@@ -18,6 +18,7 @@ from api import verify as verify_api
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "avatcado-swift-0.1.0.zip"
+LOCAL = '.package(name: "avatcado-swift", path: "../..")'
 DEPENDENCY = (
     '.package(url: "https://github.com/avatcado/avatcado-swift.git", from: "0.1.0")'
 )
@@ -96,6 +97,12 @@ def extract_package(file, where):
             destination.write_bytes(value)
 
 
+def consumer_manifest(source):
+    if source.count(LOCAL) != 1 or source.count(".package(") != 1:
+        raise RuntimeError("Unexpected checkout dependency")
+    return source.replace(LOCAL, '.package(path: "../avatcado-swift")')
+
+
 def consume(package, app):
     shutil.copytree(
         ROOT / "Examples/Checkout",
@@ -103,10 +110,12 @@ def consume(package, app):
         ignore=shutil.ignore_patterns(".build", ".swiftpm", "Package.resolved"),
     )
     manifest = app / "Package.swift"
-    source = manifest.read_text()
-    if source.count(DEPENDENCY) != 1:
-        raise RuntimeError("Unexpected install instructions")
-    source = source.replace(DEPENDENCY, '.package(path: "../avatcado-swift")')
+    if (
+        package.resolve() != (app.parent / "avatcado-swift").resolve()
+        or package.resolve() == ROOT
+    ):
+        raise RuntimeError("The consumer requires a separate extracted package")
+    source = consumer_manifest(manifest.read_text())
     for target in ["GatewayCheck", "TransportCheck", "READMECheck"]:
         destination = app / "Sources" / target
         destination.mkdir()

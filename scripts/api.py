@@ -2,7 +2,9 @@
 
 import argparse
 import json
+import signal
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +24,9 @@ def declaration_text(symbol):
     text = "".join(part["spelling"] for part in parts)
     types = {part.get("preciseIdentifier") for part in parts}
     if symbol["identifier"]["precise"] == SENDABLE_INITIALIZER:
-        return text.replace("onAttempt: @escaping (", "onAttempt: @escaping @Sendable (")
+        return text.replace(
+            "onAttempt: @escaping (", "onAttempt: @escaping @Sendable ("
+        )
     if "s:8Avatcado0A5ErrorV4KindO" in types and text == "let kind: Kind":
         return "let kind: AvatcadoError.Kind"
     if "s:s7DecoderP" in types and text == "init(from decoder: Decoder) throws":
@@ -58,20 +62,48 @@ def check_api(baseline, current):
 
 
 def verify(update=False):
-    subprocess.run(
-        [
-            "swift",
-            "package",
-            "-j",
-            "2",
-            "--disable-index-store",
-            "dump-symbol-graph",
-            "--skip-synthesized-members",
-        ],
-        cwd=ROOT,
-        check=True,
-    )
-    (file,) = (ROOT / ".build").glob("*/symbolgraph/Avatcado.symbols.json")
+    outputs = "*/symbolgraph/Avatcado.symbols.json"
+    build = ROOT / ".build"
+    for jobs in ("2", "1"):
+        # A crashed planner can leave an incomplete graph behind.
+        for stale in build.glob(outputs):
+            if stale.is_symlink() or not stale.resolve().is_relative_to(ROOT):
+                raise RuntimeError("Unexpected symbol graph location")
+            stale.unlink()
+        try:
+            subprocess.run(
+                [
+                    "swift",
+                    "package",
+                    "-j",
+                    jobs,
+                    "--disable-index-store",
+                    "dump-symbol-graph",
+                    "--skip-synthesized-members",
+                ],
+                cwd=ROOT,
+                check=True,
+            )
+            break
+        except subprocess.CalledProcessError as error:
+            if (
+                sys.platform != "linux"
+                or jobs != "2"
+                or error.returncode != -signal.SIGSEGV
+            ):
+                raise
+            print(
+                "SwiftPM crashed on Linux. Retrying symbol extraction once with one job.",
+                file=sys.stderr,
+            )
+    graphs = list(build.glob(outputs))
+    if (
+        len(graphs) != 1
+        or graphs[0].is_symlink()
+        or not graphs[0].resolve().is_relative_to(ROOT)
+    ):
+        raise RuntimeError("Expected one fresh Avatcado symbol graph")
+    file = graphs[0]
     current = surface(json.loads(file.read_text()))
     baseline = ROOT / "api/Avatcado.api"
     if update:
