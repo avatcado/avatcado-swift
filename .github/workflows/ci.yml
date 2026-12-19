@@ -1,0 +1,61 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            swift: "6.2.1"
+          - os: ubuntu-24.04
+            swift: "6.4.4"
+    runs-on: ${{ matrix.os }}
+    name: Swift ${{ matrix.swift }} on ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a # v2.4.0
+        with:
+          swift-version: ${{ matrix.swift }}
+      - name: Check release gates
+        run: python3 -B scripts/test_gates.py
+      - name: Test and install the source package
+        run: python3 -B scripts/verify.py --out "$RUNNER_TEMP/dist"
+      - name: Verify the portable dependency pins
+        if: runner.os == 'Linux'
+        run: |
+          python3 -B scripts/offline.py fetch --cache "$RUNNER_TEMP/vendor"
+          python3 -B scripts/offline.py stage --cache "$RUNNER_TEMP/vendor" --out "$RUNNER_TEMP/offline"
+          SWIFTCI_USE_LOCAL_DEPS=1 swift build --package-path "$RUNNER_TEMP/offline/app" --product GatewayCheck -j 2 --disable-index-store -c release
+      - name: Identify the verified distribution
+        if: runner.os == 'Linux'
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.zip)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          name=$(basename "$file")
+          [[ "$name" =~ ^avatcado-swift-[0-9]+\.[0-9]+\.[0-9]+\.zip$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: runner.os == 'Linux'
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.package.outputs.digest }}-${{ steps.package.outputs.file }}
+          path: ${{ runner.temp }}/dist/${{ steps.package.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7

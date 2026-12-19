@@ -1,0 +1,644 @@
+Attempt | conformsTo SensitiveValue
+Attempt | conformsTo Swift.CustomDebugStringConvertible
+Attempt | conformsTo Swift.CustomStringConvertible
+Attempt | conformsTo Swift.Sendable
+Attempt | conformsTo Swift.SendableMetatype
+Attempt | struct Attempt
+Attempt.code | let code: String?
+Attempt.elapsed | let elapsed: Duration
+Attempt.number | let number: Int
+Attempt.operation | let operation: String
+Attempt.requestID | let requestID: String
+Attempt.status | let status: Int
+Attempt.willRetry | let willRetry: Bool
+Avatcado | conformsTo SensitiveValue
+Avatcado | conformsTo Swift.CustomDebugStringConvertible
+Avatcado | conformsTo Swift.CustomStringConvertible
+Avatcado | conformsTo Swift.Sendable
+Avatcado | conformsTo Swift.SendableMetatype
+Avatcado | struct Avatcado
+Avatcado.eori | var eori: EORI { get }
+Avatcado.init(apiKey:baseURL:timeout:totalTimeout:maxRetries:maxRetryDelay:transport:onAttempt:) | init(apiKey: String, baseURL: String = "https://api.avatcado.com", timeout: Duration = .seconds(10), totalTimeout: Duration = .seconds(30), maxRetries: Int = 0, maxRetryDelay: Duration = .seconds(5), transport: any HTTPTransport = URLSessionTransport(), onAttempt: @escaping (Attempt) -> Void = { _ in }) throws
+Avatcado.rates | var rates: Rates { get }
+Avatcado.vat | var vat: VAT { get }
+Avatcado.webhooks | var webhooks: Webhooks { get }
+AvatcadoError | conformsTo Foundation.LocalizedError
+AvatcadoError | conformsTo SensitiveValue
+AvatcadoError | conformsTo Swift.CustomDebugStringConvertible
+AvatcadoError | conformsTo Swift.CustomStringConvertible
+AvatcadoError | conformsTo Swift.Error
+AvatcadoError | conformsTo Swift.Sendable
+AvatcadoError | conformsTo Swift.SendableMetatype
+AvatcadoError | struct AvatcadoError
+AvatcadoError.Kind | conformsTo Swift.Equatable
+AvatcadoError.Kind | conformsTo Swift.Hashable
+AvatcadoError.Kind | conformsTo Swift.RawRepresentable
+AvatcadoError.Kind | conformsTo Swift.Sendable
+AvatcadoError.Kind | conformsTo Swift.SendableMetatype
+AvatcadoError.Kind | enum Kind
+AvatcadoError.Kind.forbidden | case forbidden
+AvatcadoError.Kind.init(rawValue:) | init?(rawValue: String)
+AvatcadoError.Kind.invalidArgument | case invalidArgument
+AvatcadoError.Kind.invalidInput | case invalidInput
+AvatcadoError.Kind.invalidResponse | case invalidResponse
+AvatcadoError.Kind.invalidWebhook | case invalidWebhook
+AvatcadoError.Kind.network | case network
+AvatcadoError.Kind.notFound | case notFound
+AvatcadoError.Kind.other | case other
+AvatcadoError.Kind.rateLimited | case rateLimited
+AvatcadoError.Kind.timeout | case timeout
+AvatcadoError.Kind.unauthorized | case unauthorized
+AvatcadoError.Kind.unavailable | case unavailable
+AvatcadoError.code | let code: String
+AvatcadoError.errorDescription | var errorDescription: String? { get }
+AvatcadoError.info | let info: ErrorInfo?
+AvatcadoError.kind | let kind: AvatcadoError.Kind
+AvatcadoError.rateLimit | let rateLimit: RateLimit
+AvatcadoError.requestID | let requestID: String?
+AvatcadoError.retryable | let retryable: Bool
+AvatcadoError.status | let status: Int
+AvatcadoError.validationID | let validationID: String?
+AvatcadoJSON | enum AvatcadoJSON
+AvatcadoJSON.decoder() | static func decoder() -> JSONDecoder
+AvatcadoJSON.encoder() | static func encoder() -> JSONEncoder
+BatchEvent | conformsTo SensitiveValue
+BatchEvent | conformsTo Swift.CustomDebugStringConvertible
+BatchEvent | conformsTo Swift.CustomStringConvertible
+BatchEvent | conformsTo Swift.Decodable
+BatchEvent | conformsTo Swift.Encodable
+BatchEvent | conformsTo Swift.Sendable
+BatchEvent | conformsTo Swift.SendableMetatype
+BatchEvent | struct BatchEvent
+BatchEvent.batchID | let batchID: String
+BatchEvent.init(from:) | init(from decoder: any Decoder) throws
+BatchEvent.results | let results: [BatchItem]
+BatchEvent.summary | let summary: BatchSummary
+BatchItem | conformsTo SensitiveValue
+BatchItem | conformsTo Swift.CustomDebugStringConvertible
+BatchItem | conformsTo Swift.CustomStringConvertible
+BatchItem | conformsTo Swift.Decodable
+BatchItem | conformsTo Swift.Encodable
+BatchItem | conformsTo Swift.Sendable
+BatchItem | conformsTo Swift.SendableMetatype
+BatchItem | enum BatchItem
+BatchItem.checked(_:meta:) | case checked(VATValidation, meta: ItemMeta)
+BatchItem.encode(to:) | func encode(to encoder: any Encoder) throws
+BatchItem.failed(_:vatNumber:) | case failed(ItemError, vatNumber: String)
+BatchItem.init(from:) | init(from decoder: any Decoder) throws
+BatchMeta | conformsTo ResponseMetadata
+BatchMeta | conformsTo SensitiveValue
+BatchMeta | conformsTo Swift.CustomDebugStringConvertible
+BatchMeta | conformsTo Swift.CustomStringConvertible
+BatchMeta | conformsTo Swift.Decodable
+BatchMeta | conformsTo Swift.Encodable
+BatchMeta | conformsTo Swift.Sendable
+BatchMeta | conformsTo Swift.SendableMetatype
+BatchMeta | struct BatchMeta
+BatchMeta.init(from:) | init(from decoder: any Decoder) throws
+BatchMeta.mode | let mode: String?
+BatchMeta.requestDuration | var requestDuration: Duration { get }
+BatchMeta.requestDurationMS | let requestDurationMS: Int
+BatchMeta.requestID | let requestID: String
+BatchSubmission | conformsTo SensitiveValue
+BatchSubmission | conformsTo Swift.CustomDebugStringConvertible
+BatchSubmission | conformsTo Swift.CustomStringConvertible
+BatchSubmission | conformsTo Swift.Decodable
+BatchSubmission | conformsTo Swift.Encodable
+BatchSubmission | conformsTo Swift.Sendable
+BatchSubmission | conformsTo Swift.SendableMetatype
+BatchSubmission | struct BatchSubmission
+BatchSubmission.accepted | let accepted: Int
+BatchSubmission.batchID | var batchID: String? { get }
+BatchSubmission.init(from:) | init(from decoder: any Decoder) throws
+BatchSubmission.rejected | let rejected: [RejectedItem]
+BatchSubmission.status | let status: String
+BatchSubmission.total | let total: Int
+BatchSummary | conformsTo SensitiveValue
+BatchSummary | conformsTo Swift.CustomDebugStringConvertible
+BatchSummary | conformsTo Swift.CustomStringConvertible
+BatchSummary | conformsTo Swift.Decodable
+BatchSummary | conformsTo Swift.Encodable
+BatchSummary | conformsTo Swift.Sendable
+BatchSummary | conformsTo Swift.SendableMetatype
+BatchSummary | struct BatchSummary
+BatchSummary.failed | let failed: Int
+BatchSummary.init(from:) | init(from decoder: any Decoder) throws
+BatchSummary.succeeded | let succeeded: Int
+BatchSummary.total | let total: Int
+Company | conformsTo SensitiveValue
+Company | conformsTo Swift.CustomDebugStringConvertible
+Company | conformsTo Swift.CustomStringConvertible
+Company | conformsTo Swift.Decodable
+Company | conformsTo Swift.Encodable
+Company | conformsTo Swift.Sendable
+Company | conformsTo Swift.SendableMetatype
+Company | struct Company
+Company.address | let address: String?
+Company.init(from:) | init(from decoder: any Decoder) throws
+Company.name | let name: String
+DeletedWebhook | conformsTo SensitiveValue
+DeletedWebhook | conformsTo Swift.CustomDebugStringConvertible
+DeletedWebhook | conformsTo Swift.CustomStringConvertible
+DeletedWebhook | conformsTo Swift.Decodable
+DeletedWebhook | conformsTo Swift.Encodable
+DeletedWebhook | conformsTo Swift.Sendable
+DeletedWebhook | conformsTo Swift.SendableMetatype
+DeletedWebhook | struct DeletedWebhook
+DeletedWebhook.deleted | let deleted: Bool
+DeletedWebhook.init(from:) | init(from decoder: any Decoder) throws
+DeliveryPage | conformsTo SensitiveValue
+DeliveryPage | conformsTo Swift.CustomDebugStringConvertible
+DeliveryPage | conformsTo Swift.CustomStringConvertible
+DeliveryPage | conformsTo Swift.Decodable
+DeliveryPage | conformsTo Swift.Encodable
+DeliveryPage | conformsTo Swift.Sendable
+DeliveryPage | conformsTo Swift.SendableMetatype
+DeliveryPage | struct DeliveryPage
+DeliveryPage.deliveries | let deliveries: [DeliverySummary]
+DeliveryPage.hasMore | let hasMore: Bool
+DeliveryPage.init(from:) | init(from decoder: any Decoder) throws
+DeliveryPage.nextCursor | var nextCursor: String? { get }
+DeliveryStatus | conformsTo Swift.Decodable
+DeliveryStatus | conformsTo Swift.Encodable
+DeliveryStatus | conformsTo Swift.Equatable
+DeliveryStatus | conformsTo Swift.Hashable
+DeliveryStatus | conformsTo Swift.RawRepresentable
+DeliveryStatus | conformsTo Swift.Sendable
+DeliveryStatus | conformsTo Swift.SendableMetatype
+DeliveryStatus | enum DeliveryStatus
+DeliveryStatus.failed | case failed
+DeliveryStatus.init(rawValue:) | init?(rawValue: String)
+DeliveryStatus.success | case success
+DeliverySummary | conformsTo SensitiveValue
+DeliverySummary | conformsTo Swift.CustomDebugStringConvertible
+DeliverySummary | conformsTo Swift.CustomStringConvertible
+DeliverySummary | conformsTo Swift.Decodable
+DeliverySummary | conformsTo Swift.Encodable
+DeliverySummary | conformsTo Swift.Sendable
+DeliverySummary | conformsTo Swift.SendableMetatype
+DeliverySummary | struct DeliverySummary
+DeliverySummary.attemptNumber | let attemptNumber: Int
+DeliverySummary.createdAt | let createdAt: Date
+DeliverySummary.duration | var duration: Duration? { get }
+DeliverySummary.durationMS | var durationMS: Int? { get }
+DeliverySummary.eventType | let eventType: String
+DeliverySummary.id | let id: String
+DeliverySummary.init(from:) | init(from decoder: any Decoder) throws
+DeliverySummary.responseStatus | var responseStatus: Int? { get }
+DeliverySummary.success | let success: Bool
+DeliverySummary.url | let url: String
+EORI | conformsTo SensitiveValue
+EORI | conformsTo Swift.CustomDebugStringConvertible
+EORI | conformsTo Swift.CustomStringConvertible
+EORI | conformsTo Swift.Sendable
+EORI | conformsTo Swift.SendableMetatype
+EORI | struct EORI
+EORI.validate(_:cache:requestID:) | func validate(_ eoriNumber: String, cache: Bool? = nil, requestID: String? = nil) async throws -> Response<EORIValidation, EORIMeta>
+EORIMeta | conformsTo ResponseMetadata
+EORIMeta | conformsTo SensitiveValue
+EORIMeta | conformsTo Swift.CustomDebugStringConvertible
+EORIMeta | conformsTo Swift.CustomStringConvertible
+EORIMeta | conformsTo Swift.Decodable
+EORIMeta | conformsTo Swift.Encodable
+EORIMeta | conformsTo Swift.Sendable
+EORIMeta | conformsTo Swift.SendableMetatype
+EORIMeta | struct EORIMeta
+EORIMeta.cached | let cached: Bool
+EORIMeta.cachedAt | let cachedAt: Date?
+EORIMeta.init(from:) | init(from decoder: any Decoder) throws
+EORIMeta.mode | let mode: String?
+EORIMeta.requestDuration | var requestDuration: Duration { get }
+EORIMeta.requestDurationMS | let requestDurationMS: Int
+EORIMeta.requestID | let requestID: String
+EORIMeta.source | let source: String
+EORIMeta.sourceStatus | let sourceStatus: SourceStatus
+EORIMeta.stale | let stale: Bool
+EORIValidation | conformsTo SensitiveValue
+EORIValidation | conformsTo Swift.CustomDebugStringConvertible
+EORIValidation | conformsTo Swift.CustomStringConvertible
+EORIValidation | conformsTo Swift.Decodable
+EORIValidation | conformsTo Swift.Encodable
+EORIValidation | conformsTo Swift.Sendable
+EORIValidation | conformsTo Swift.SendableMetatype
+EORIValidation | struct EORIValidation
+EORIValidation.company | var company: Company? { get }
+EORIValidation.countryCode | let countryCode: String
+EORIValidation.eoriNumber | let eoriNumber: String
+EORIValidation.init(from:) | init(from decoder: any Decoder) throws
+EORIValidation.requestedAt | let requestedAt: Date
+EORIValidation.valid | let valid: Bool
+ErrorInfo | conformsTo SensitiveValue
+ErrorInfo | conformsTo Swift.CustomDebugStringConvertible
+ErrorInfo | conformsTo Swift.CustomStringConvertible
+ErrorInfo | conformsTo Swift.Decodable
+ErrorInfo | conformsTo Swift.Encodable
+ErrorInfo | conformsTo Swift.Sendable
+ErrorInfo | conformsTo Swift.SendableMetatype
+ErrorInfo | struct ErrorInfo
+ErrorInfo.code | let code: String
+ErrorInfo.details | let details: [FieldIssue]?
+ErrorInfo.docsURL | let docsURL: String?
+ErrorInfo.eoriNumber | let eoriNumber: String?
+ErrorInfo.init(from:) | init(from decoder: any Decoder) throws
+ErrorInfo.limit | let limit: Int?
+ErrorInfo.message | let message: String
+ErrorInfo.plan | let plan: String?
+ErrorInfo.requesterVatNumber | let requesterVatNumber: String?
+ErrorInfo.resetsAt | let resetsAt: Date?
+ErrorInfo.upgradeURL | let upgradeURL: String?
+ErrorInfo.vatNumber | let vatNumber: String?
+FieldIssue | conformsTo SensitiveValue
+FieldIssue | conformsTo Swift.CustomDebugStringConvertible
+FieldIssue | conformsTo Swift.CustomStringConvertible
+FieldIssue | conformsTo Swift.Decodable
+FieldIssue | conformsTo Swift.Encodable
+FieldIssue | conformsTo Swift.Sendable
+FieldIssue | conformsTo Swift.SendableMetatype
+FieldIssue | struct FieldIssue
+FieldIssue.field | let field: String
+FieldIssue.init(from:) | init(from decoder: any Decoder) throws
+FieldIssue.message | let message: String
+HTTPRequest | conformsTo SensitiveValue
+HTTPRequest | conformsTo Swift.CustomDebugStringConvertible
+HTTPRequest | conformsTo Swift.CustomStringConvertible
+HTTPRequest | conformsTo Swift.Sendable
+HTTPRequest | conformsTo Swift.SendableMetatype
+HTTPRequest | struct HTTPRequest
+HTTPRequest.body | let body: Data?
+HTTPRequest.headers | let headers: [String : String]
+HTTPRequest.method | let method: String
+HTTPRequest.timeout | let timeout: Duration
+HTTPRequest.url | let url: URL
+HTTPResponse | conformsTo SensitiveValue
+HTTPResponse | conformsTo Swift.CustomDebugStringConvertible
+HTTPResponse | conformsTo Swift.CustomStringConvertible
+HTTPResponse | conformsTo Swift.Sendable
+HTTPResponse | conformsTo Swift.SendableMetatype
+HTTPResponse | struct HTTPResponse
+HTTPResponse.body | let body: Data
+HTTPResponse.headers | let headers: [String : String]
+HTTPResponse.init(status:headers:body:) | init(status: Int, headers: [String : String] = [:], body: Data)
+HTTPResponse.status | let status: Int
+HTTPTransport | conformsTo Swift.Sendable
+HTTPTransport | conformsTo Swift.SendableMetatype
+HTTPTransport | protocol HTTPTransport : Sendable
+HTTPTransport.send(_:) | func send(_ request: HTTPRequest) async throws -> HTTPResponse
+ItemError | conformsTo SensitiveValue
+ItemError | conformsTo Swift.CustomDebugStringConvertible
+ItemError | conformsTo Swift.CustomStringConvertible
+ItemError | conformsTo Swift.Decodable
+ItemError | conformsTo Swift.Encodable
+ItemError | conformsTo Swift.Sendable
+ItemError | conformsTo Swift.SendableMetatype
+ItemError | struct ItemError
+ItemError.code | let code: String
+ItemError.init(from:) | init(from decoder: any Decoder) throws
+ItemError.message | let message: String
+ItemError.vatNumber | let vatNumber: String?
+ItemMeta | conformsTo SensitiveValue
+ItemMeta | conformsTo Swift.CustomDebugStringConvertible
+ItemMeta | conformsTo Swift.CustomStringConvertible
+ItemMeta | conformsTo Swift.Decodable
+ItemMeta | conformsTo Swift.Encodable
+ItemMeta | conformsTo Swift.Sendable
+ItemMeta | conformsTo Swift.SendableMetatype
+ItemMeta | struct ItemMeta
+ItemMeta.cached | let cached: Bool?
+ItemMeta.cachedAt | let cachedAt: Date?
+ItemMeta.init(from:) | init(from decoder: any Decoder) throws
+ItemMeta.source | let source: String?
+ItemMeta.sourceStatus | let sourceStatus: SourceStatus?
+ItemMeta.stale | let stale: Bool?
+JSONValue | conformsTo SensitiveValue
+JSONValue | conformsTo Swift.CustomDebugStringConvertible
+JSONValue | conformsTo Swift.CustomStringConvertible
+JSONValue | conformsTo Swift.Decodable
+JSONValue | conformsTo Swift.Encodable
+JSONValue | conformsTo Swift.Equatable
+JSONValue | conformsTo Swift.Sendable
+JSONValue | conformsTo Swift.SendableMetatype
+JSONValue | enum JSONValue
+JSONValue.array(_:) | case array([JSONValue])
+JSONValue.bool(_:) | case bool(Bool)
+JSONValue.boolValue | var boolValue: Bool? { get }
+JSONValue.encode(to:) | func encode(to encoder: any Encoder) throws
+JSONValue.init(from:) | init(from decoder: any Decoder) throws
+JSONValue.null | case null
+JSONValue.number(_:) | case number(Decimal)
+JSONValue.object(_:) | case object([String : JSONValue])
+JSONValue.string(_:) | case string(String)
+JSONValue.stringValue | var stringValue: String? { get }
+MockTransport | actor MockTransport
+MockTransport | conformsTo HTTPTransport
+MockTransport | conformsTo Swift.Sendable
+MockTransport | conformsTo Swift.SendableMetatype
+MockTransport | conformsTo _Concurrency.Actor
+MockTransport.Mismatch | conformsTo Swift.Error
+MockTransport.Mismatch | conformsTo Swift.Sendable
+MockTransport.Mismatch | conformsTo Swift.SendableMetatype
+MockTransport.Mismatch | struct Mismatch
+MockTransport.Mismatch.expected | let expected: Int
+MockTransport.Mismatch.observed | let observed: Int
+MockTransport.assertSatisfied() | func assertSatisfied() throws
+MockTransport.callCount | var callCount: Int { get }
+MockTransport.failure(status:code:) | static func failure(status: Int, code: String) -> HTTPResponse
+MockTransport.init(_:) | init(_ responses: HTTPResponse...)
+MockTransport.init(responses:) | init(responses: [HTTPResponse])
+MockTransport.send(_:) | func send(_ request: HTTPRequest) async throws -> HTTPResponse
+MockTransport.vat(_:valid:countryCode:) | static func vat(_ number: String, valid: Bool, countryCode: String? = nil) -> HTTPResponse
+OtherRate | conformsTo SensitiveValue
+OtherRate | conformsTo Swift.CustomDebugStringConvertible
+OtherRate | conformsTo Swift.CustomStringConvertible
+OtherRate | conformsTo Swift.Decodable
+OtherRate | conformsTo Swift.Encodable
+OtherRate | conformsTo Swift.Sendable
+OtherRate | conformsTo Swift.SendableMetatype
+OtherRate | struct OtherRate
+OtherRate.init(from:) | init(from decoder: any Decoder) throws
+OtherRate.rate | let rate: Decimal
+OtherRate.type | let type: String
+RateLimit | conformsTo Swift.Equatable
+RateLimit | conformsTo Swift.Sendable
+RateLimit | conformsTo Swift.SendableMetatype
+RateLimit | struct RateLimit
+RateLimit.burstLimit | let burstLimit: Int?
+RateLimit.burstRemaining | let burstRemaining: Int?
+RateLimit.limit | let limit: Int?
+RateLimit.remaining | let remaining: Int?
+RateLimit.reset | let reset: Date?
+RateLimit.retryAfter | let retryAfter: Duration?
+Rates | conformsTo SensitiveValue
+Rates | conformsTo Swift.CustomDebugStringConvertible
+Rates | conformsTo Swift.CustomStringConvertible
+Rates | conformsTo Swift.Sendable
+Rates | conformsTo Swift.SendableMetatype
+Rates | struct Rates
+Rates.get(_:requestID:) | func get(_ countryCode: String, requestID: String? = nil) async throws -> Response<VATRates, RequestMeta>
+Rates.list(requestID:) | func list(requestID: String? = nil) async throws -> Response<[VATRates], RatesMeta>
+RatesMeta | conformsTo ResponseMetadata
+RatesMeta | conformsTo SensitiveValue
+RatesMeta | conformsTo Swift.CustomDebugStringConvertible
+RatesMeta | conformsTo Swift.CustomStringConvertible
+RatesMeta | conformsTo Swift.Decodable
+RatesMeta | conformsTo Swift.Encodable
+RatesMeta | conformsTo Swift.Sendable
+RatesMeta | conformsTo Swift.SendableMetatype
+RatesMeta | struct RatesMeta
+RatesMeta.count | let count: Int
+RatesMeta.init(from:) | init(from decoder: any Decoder) throws
+RatesMeta.requestID | let requestID: String
+RejectedItem | conformsTo SensitiveValue
+RejectedItem | conformsTo Swift.CustomDebugStringConvertible
+RejectedItem | conformsTo Swift.CustomStringConvertible
+RejectedItem | conformsTo Swift.Decodable
+RejectedItem | conformsTo Swift.Encodable
+RejectedItem | conformsTo Swift.Sendable
+RejectedItem | conformsTo Swift.SendableMetatype
+RejectedItem | struct RejectedItem
+RejectedItem.error | let error: ItemError
+RejectedItem.init(from:) | init(from decoder: any Decoder) throws
+RejectedItem.vatNumber | let vatNumber: String
+RequestMeta | conformsTo ResponseMetadata
+RequestMeta | conformsTo SensitiveValue
+RequestMeta | conformsTo Swift.CustomDebugStringConvertible
+RequestMeta | conformsTo Swift.CustomStringConvertible
+RequestMeta | conformsTo Swift.Decodable
+RequestMeta | conformsTo Swift.Encodable
+RequestMeta | conformsTo Swift.Sendable
+RequestMeta | conformsTo Swift.SendableMetatype
+RequestMeta | struct RequestMeta
+RequestMeta.init(from:) | init(from decoder: any Decoder) throws
+RequestMeta.requestID | let requestID: String
+Response | conformsTo SensitiveValue
+Response | conformsTo Swift.CustomDebugStringConvertible
+Response | conformsTo Swift.CustomStringConvertible
+Response | conformsTo Swift.Sendable
+Response | conformsTo Swift.SendableMetatype
+Response | struct Response<Value, Metadata> where Value : Sendable, Metadata : ResponseMetadata
+Response.data | let data: Value
+Response.meta | let meta: Metadata
+Response.rateLimit | let rateLimit: RateLimit
+Response.status | let status: Int
+ResponseMetadata | conformsTo SensitiveValue
+ResponseMetadata | conformsTo Swift.CustomDebugStringConvertible
+ResponseMetadata | conformsTo Swift.CustomStringConvertible
+ResponseMetadata | conformsTo Swift.Decodable
+ResponseMetadata | conformsTo Swift.Encodable
+ResponseMetadata | conformsTo Swift.Sendable
+ResponseMetadata | conformsTo Swift.SendableMetatype
+ResponseMetadata | protocol ResponseMetadata : SensitiveValue, Decodable, Encodable
+ResponseMetadata.requestID | var requestID: String { get }
+SensitiveValue | conformsTo Swift.CustomDebugStringConvertible
+SensitiveValue | conformsTo Swift.CustomStringConvertible
+SensitiveValue | conformsTo Swift.Sendable
+SensitiveValue | conformsTo Swift.SendableMetatype
+SensitiveValue | protocol SensitiveValue : CustomDebugStringConvertible, CustomStringConvertible, Sendable
+SensitiveValue.debugDescription | var debugDescription: String { get }
+SensitiveValue.description | var description: String { get }
+SourceStatus | conformsTo SensitiveValue
+SourceStatus | conformsTo Swift.CustomDebugStringConvertible
+SourceStatus | conformsTo Swift.CustomStringConvertible
+SourceStatus | conformsTo Swift.Decodable
+SourceStatus | conformsTo Swift.Encodable
+SourceStatus | conformsTo Swift.Equatable
+SourceStatus | conformsTo Swift.RawRepresentable
+SourceStatus | conformsTo Swift.Sendable
+SourceStatus | conformsTo Swift.SendableMetatype
+SourceStatus | struct SourceStatus
+SourceStatus.cached | static let cached: SourceStatus
+SourceStatus.degraded | static let degraded: SourceStatus
+SourceStatus.fallback | static let fallback: SourceStatus
+SourceStatus.init(rawValue:) | init(rawValue: String)
+SourceStatus.live | static let live: SourceStatus
+SourceStatus.rawValue | let rawValue: String
+SourceStatus.unavailable | static let unavailable: SourceStatus
+Submission | conformsTo SensitiveValue
+Submission | conformsTo Swift.CustomDebugStringConvertible
+Submission | conformsTo Swift.CustomStringConvertible
+Submission | conformsTo Swift.Decodable
+Submission | conformsTo Swift.Encodable
+Submission | conformsTo Swift.Sendable
+Submission | conformsTo Swift.SendableMetatype
+Submission | struct Submission
+Submission.init(from:) | init(from decoder: any Decoder) throws
+Submission.requestID | let requestID: String
+Submission.status | let status: String
+Submission.vatNumber | let vatNumber: String
+URLSessionTransport | conformsTo HTTPTransport
+URLSessionTransport | conformsTo Swift.Sendable
+URLSessionTransport | conformsTo Swift.SendableMetatype
+URLSessionTransport | final class URLSessionTransport
+URLSessionTransport.init() | init()
+URLSessionTransport.send(_:) | func send(_ request: HTTPRequest) async throws -> HTTPResponse
+VAT | conformsTo SensitiveValue
+VAT | conformsTo Swift.CustomDebugStringConvertible
+VAT | conformsTo Swift.CustomStringConvertible
+VAT | conformsTo Swift.Sendable
+VAT | conformsTo Swift.SendableMetatype
+VAT | struct VAT
+VAT.submit(_:requesterVatNumber:cache:fallback:requestID:) | func submit(_ vatNumber: String, requesterVatNumber: String? = nil, cache: Bool? = nil, fallback: Bool? = nil, requestID: String? = nil) async throws -> Response<Submission, RequestMeta>
+VAT.submitBatch(_:requesterVatNumber:cache:fallback:requestID:) | func submitBatch(_ vatNumbers: [String], requesterVatNumber: String? = nil, cache: Bool? = nil, fallback: Bool? = nil, requestID: String? = nil) async throws -> Response<BatchSubmission, RequestMeta>
+VAT.validate(_:requesterVatNumber:cache:fallback:requestID:) | func validate(_ vatNumber: String, requesterVatNumber: String? = nil, cache: Bool? = nil, fallback: Bool? = nil, requestID: String? = nil) async throws -> Response<VATValidation, VATMeta>
+VAT.validateBatch(_:requesterVatNumber:cache:fallback:requestID:) | func validateBatch(_ vatNumbers: [String], requesterVatNumber: String? = nil, cache: Bool? = nil, fallback: Bool? = nil, requestID: String? = nil) async throws -> Response<VATBatch, BatchMeta>
+VATBatch | conformsTo SensitiveValue
+VATBatch | conformsTo Swift.CustomDebugStringConvertible
+VATBatch | conformsTo Swift.CustomStringConvertible
+VATBatch | conformsTo Swift.Decodable
+VATBatch | conformsTo Swift.Encodable
+VATBatch | conformsTo Swift.Sendable
+VATBatch | conformsTo Swift.SendableMetatype
+VATBatch | struct VATBatch
+VATBatch.init(from:) | init(from decoder: any Decoder) throws
+VATBatch.results | let results: [BatchItem]
+VATBatch.summary | let summary: BatchSummary
+VATMeta | conformsTo ResponseMetadata
+VATMeta | conformsTo SensitiveValue
+VATMeta | conformsTo Swift.CustomDebugStringConvertible
+VATMeta | conformsTo Swift.CustomStringConvertible
+VATMeta | conformsTo Swift.Decodable
+VATMeta | conformsTo Swift.Encodable
+VATMeta | conformsTo Swift.Sendable
+VATMeta | conformsTo Swift.SendableMetatype
+VATMeta | struct VATMeta
+VATMeta.cached | let cached: Bool
+VATMeta.cachedAt | let cachedAt: Date?
+VATMeta.init(from:) | init(from decoder: any Decoder) throws
+VATMeta.mode | let mode: String?
+VATMeta.requestDuration | var requestDuration: Duration { get }
+VATMeta.requestDurationMS | let requestDurationMS: Int
+VATMeta.requestID | let requestID: String
+VATMeta.source | let source: String
+VATMeta.sourceStatus | let sourceStatus: SourceStatus
+VATMeta.stale | let stale: Bool
+VATRates | conformsTo SensitiveValue
+VATRates | conformsTo Swift.CustomDebugStringConvertible
+VATRates | conformsTo Swift.CustomStringConvertible
+VATRates | conformsTo Swift.Decodable
+VATRates | conformsTo Swift.Encodable
+VATRates | conformsTo Swift.Sendable
+VATRates | conformsTo Swift.SendableMetatype
+VATRates | struct VATRates
+VATRates.countryCode | let countryCode: String
+VATRates.countryName | let countryName: String
+VATRates.currency | let currency: String
+VATRates.init(from:) | init(from decoder: any Decoder) throws
+VATRates.otherRates | let otherRates: [OtherRate]
+VATRates.standardRate | let standardRate: Decimal
+VATRates.updatedAt | let updatedAt: Date
+VATValidation | conformsTo SensitiveValue
+VATValidation | conformsTo Swift.CustomDebugStringConvertible
+VATValidation | conformsTo Swift.CustomStringConvertible
+VATValidation | conformsTo Swift.Decodable
+VATValidation | conformsTo Swift.Encodable
+VATValidation | conformsTo Swift.Sendable
+VATValidation | conformsTo Swift.SendableMetatype
+VATValidation | struct VATValidation
+VATValidation.company | var company: Company? { get }
+VATValidation.consultationNumber | let consultationNumber: String?
+VATValidation.countryCode | let countryCode: String
+VATValidation.init(from:) | init(from decoder: any Decoder) throws
+VATValidation.requestedAt | let requestedAt: Date
+VATValidation.valid | let valid: Bool
+VATValidation.vatNumber | let vatNumber: String
+ValidationEventMeta | conformsTo ResponseMetadata
+ValidationEventMeta | conformsTo SensitiveValue
+ValidationEventMeta | conformsTo Swift.CustomDebugStringConvertible
+ValidationEventMeta | conformsTo Swift.CustomStringConvertible
+ValidationEventMeta | conformsTo Swift.Decodable
+ValidationEventMeta | conformsTo Swift.Encodable
+ValidationEventMeta | conformsTo Swift.Sendable
+ValidationEventMeta | conformsTo Swift.SendableMetatype
+ValidationEventMeta | struct ValidationEventMeta
+ValidationEventMeta.cached | let cached: Bool
+ValidationEventMeta.cachedAt | let cachedAt: Date?
+ValidationEventMeta.init(from:) | init(from decoder: any Decoder) throws
+ValidationEventMeta.requestID | let requestID: String
+ValidationEventMeta.source | let source: String
+ValidationEventMeta.sourceStatus | let sourceStatus: SourceStatus
+ValidationEventMeta.stale | let stale: Bool
+ValidationFailure | conformsTo SensitiveValue
+ValidationFailure | conformsTo Swift.CustomDebugStringConvertible
+ValidationFailure | conformsTo Swift.CustomStringConvertible
+ValidationFailure | conformsTo Swift.Decodable
+ValidationFailure | conformsTo Swift.Encodable
+ValidationFailure | conformsTo Swift.Sendable
+ValidationFailure | conformsTo Swift.SendableMetatype
+ValidationFailure | struct ValidationFailure
+ValidationFailure.init(from:) | init(from decoder: any Decoder) throws
+ValidationFailure.requesterVatNumber | let requesterVatNumber: String?
+ValidationFailure.vatNumber | let vatNumber: String
+WebhookAttempt | conformsTo SensitiveValue
+WebhookAttempt | conformsTo Swift.CustomDebugStringConvertible
+WebhookAttempt | conformsTo Swift.CustomStringConvertible
+WebhookAttempt | conformsTo Swift.Decodable
+WebhookAttempt | conformsTo Swift.Encodable
+WebhookAttempt | conformsTo Swift.Sendable
+WebhookAttempt | conformsTo Swift.SendableMetatype
+WebhookAttempt | struct WebhookAttempt
+WebhookAttempt.duration | var duration: Duration { get }
+WebhookAttempt.durationMS | let durationMS: Int
+WebhookAttempt.init(from:) | init(from decoder: any Decoder) throws
+WebhookAttempt.statusCode | var statusCode: Int? { get }
+WebhookAttempt.success | let success: Bool
+WebhookConfig | conformsTo SensitiveValue
+WebhookConfig | conformsTo Swift.CustomDebugStringConvertible
+WebhookConfig | conformsTo Swift.CustomStringConvertible
+WebhookConfig | conformsTo Swift.Decodable
+WebhookConfig | conformsTo Swift.Encodable
+WebhookConfig | conformsTo Swift.Sendable
+WebhookConfig | conformsTo Swift.SendableMetatype
+WebhookConfig | struct WebhookConfig
+WebhookConfig.createdAt | let createdAt: Date
+WebhookConfig.enabled | let enabled: Bool
+WebhookConfig.init(from:) | init(from decoder: any Decoder) throws
+WebhookConfig.signingSecret | let signingSecret: String
+WebhookConfig.url | let url: String
+WebhookDelivery | conformsTo SensitiveValue
+WebhookDelivery | conformsTo Swift.CustomDebugStringConvertible
+WebhookDelivery | conformsTo Swift.CustomStringConvertible
+WebhookDelivery | conformsTo Swift.Decodable
+WebhookDelivery | conformsTo Swift.Encodable
+WebhookDelivery | conformsTo Swift.Sendable
+WebhookDelivery | conformsTo Swift.SendableMetatype
+WebhookDelivery | struct WebhookDelivery
+WebhookDelivery.attemptNumber | let attemptNumber: Int
+WebhookDelivery.createdAt | let createdAt: Date
+WebhookDelivery.duration | var duration: Duration? { get }
+WebhookDelivery.durationMS | var durationMS: Int? { get }
+WebhookDelivery.eventType | let eventType: String
+WebhookDelivery.id | let id: String
+WebhookDelivery.init(from:) | init(from decoder: any Decoder) throws
+WebhookDelivery.requestHeaders | let requestHeaders: [String : String]
+WebhookDelivery.requestPayload | let requestPayload: [String : JSONValue]
+WebhookDelivery.responseBody | var responseBody: String? { get }
+WebhookDelivery.responseStatus | var responseStatus: Int? { get }
+WebhookDelivery.success | let success: Bool
+WebhookDelivery.url | let url: String
+WebhookEvent | conformsTo SensitiveValue
+WebhookEvent | conformsTo Swift.CustomDebugStringConvertible
+WebhookEvent | conformsTo Swift.CustomStringConvertible
+WebhookEvent | conformsTo Swift.Encodable
+WebhookEvent | conformsTo Swift.Sendable
+WebhookEvent | conformsTo Swift.SendableMetatype
+WebhookEvent | enum WebhookEvent
+WebhookEvent.batchCompleted(_:createdAt:) | case batchCompleted(BatchEvent, createdAt: Date)
+WebhookEvent.encode(to:) | func encode(to encoder: any Encoder) throws
+WebhookEvent.test(message:createdAt:) | case test(message: String, createdAt: Date)
+WebhookEvent.unknown(type:payload:) | case unknown(type: String, payload: JSONValue)
+WebhookEvent.validationCompleted(_:meta:createdAt:) | case validationCompleted(VATValidation, meta: ValidationEventMeta, createdAt: Date)
+WebhookEvent.validationFailed(_:error:meta:createdAt:) | case validationFailed(ValidationFailure, error: ItemError, meta: RequestMeta, createdAt: Date)
+WebhookVerifier | enum WebhookVerifier
+WebhookVerifier.verify(body:headers:secret:now:tolerance:) | static func verify(body: Data, headers: [String : String], secret: String, now: Date = Date(), tolerance: Duration = .seconds(300)) throws -> WebhookEvent
+Webhooks | conformsTo SensitiveValue
+Webhooks | conformsTo Swift.CustomDebugStringConvertible
+Webhooks | conformsTo Swift.CustomStringConvertible
+Webhooks | conformsTo Swift.Sendable
+Webhooks | conformsTo Swift.SendableMetatype
+Webhooks | struct Webhooks
+Webhooks.deleteConfig(requestID:) | func deleteConfig(requestID: String? = nil) async throws -> Response<DeletedWebhook, RequestMeta>
+Webhooks.getConfig(requestID:) | func getConfig(requestID: String? = nil) async throws -> Response<WebhookConfig, RequestMeta>
+Webhooks.getDelivery(_:requestID:) | func getDelivery(_ id: String, requestID: String? = nil) async throws -> Response<WebhookDelivery, RequestMeta>
+Webhooks.listDeliveries(limit:cursor:status:requestID:) | func listDeliveries(limit: Int? = nil, cursor: String? = nil, status: DeliveryStatus? = nil, requestID: String? = nil) async throws -> Response<DeliveryPage, RequestMeta>
+Webhooks.putConfig(url:enabled:requestID:) | func putConfig(url: String, enabled: Bool? = nil, requestID: String? = nil) async throws -> Response<WebhookConfig, RequestMeta>
+Webhooks.replay(_:requestID:) | func replay(_ id: String, requestID: String? = nil) async throws -> Response<WebhookAttempt, RequestMeta>
+Webhooks.test(requestID:) | func test(requestID: String? = nil) async throws -> Response<WebhookAttempt, RequestMeta>
