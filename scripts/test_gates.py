@@ -49,6 +49,34 @@ class SafetyTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 verify.consumer_manifest(bad)
 
+    def test_readme_uses_the_exact_server_dependency_for_this_release(self):
+        readme = (ROOT / "README.md").read_text()
+        version = verify.NAME.removeprefix("avatcado-swift-").removesuffix(".zip")
+        expected = (
+            f'.package(url: "https://github.com/avatcado/avatcado-swift.git", exact: "{version}")'
+        )
+        self.assertEqual(verify.DEPENDENCY, expected)
+        self.assertNotIn("Once the release tag is available", readme)
+        self.assertIn("macOS 14", readme)
+        self.assertIn("Package.resolved", readme)
+        self.assertIn("swift package resolve", readme)
+        self.assertIn("minor release", readme)
+        self.assertEqual(len(verify.readme_examples(readme)), 3)
+
+    def test_readme_rejects_stale_ambiguous_or_misplaced_install_instructions(self):
+        readme = (ROOT / "README.md").read_text()
+        package = verify.DEPENDENCY
+        for bad in [
+            readme.replace("exact:", "from:"),
+            readme.replace(package, package.replace("avatcado-swift.git", "other.git")),
+            readme.replace(package, package + "\n" + package),
+            readme.replace("```swift-package", "```text"),
+            readme.replace(package, "") + "\n" + package,
+            readme + "\n```swift\nimport Avatcado\n```\n",
+        ]:
+            with self.assertRaisesRegex(RuntimeError, "README"):
+                verify.readme_examples(bad)
+
     @patch("sys.stderr")
     def test_only_linux_symbol_graph_segfault_can_retry_once(self, errors):
         output = self.root / ".build/triple/symbolgraph/Avatcado.symbols.json"
