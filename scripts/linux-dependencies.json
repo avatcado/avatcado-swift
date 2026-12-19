@@ -1,0 +1,16 @@
+[
+  {
+    "name": "swift-crypto",
+    "version": "5.4.0",
+    "revision": "df01f95c89b1e93435419ed15ffd51c9d98293db",
+    "url": "https://codeload.github.com/apple/swift-crypto/tar.gz/df01f95c89b1e93435419ed15ffd51c9d98293db",
+    "sha256": "2ae70e9b5700328deede1f90e3c44c92c085a959fabb1cd9ac0fe4981f334207"
+  },
+  {
+    "name": "swift-asn1",
+    "version": "1.8.1",
+    "revision": "298eca20ac3bff311aea140d21ee221f1cc04460",
+    "url": "https://codeload.github.com/apple/swift-asn1/tar.gz/298eca20ac3bff311aea140d21ee221f1cc04460",
+    "sha256": "f13331614c921d4d8e17a56e09badfb4e00d62187a7290684eb5ff2d8670f086"
+  }
+]

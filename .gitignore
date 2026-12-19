@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj/
+.DS_Store
+.env
+.env.*
+*.key
+*.pem
+__pycache__/
+.ruff_cache/

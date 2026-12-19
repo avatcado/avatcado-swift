@@ -1,0 +1,101 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            swift: "6.2.1"
+    runs-on: ${{ matrix.os }}
+    name: Swift ${{ matrix.swift }} on ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: swift-actions/setup-swift@7ca6abe6b3b0e8b5421b88be48feee39cbf52c6a # v2.4.0
+        with:
+          swift-version: ${{ matrix.swift }}
+      - name: Check release gates
+        run: python3 -B scripts/test_gates.py
+      - name: Test and install the source package
+        run: python3 -B scripts/verify.py --out "$RUNNER_TEMP/dist"
+
+  verify-linux:
+    name: Swift 6.4.4 on ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    container:
+      image: swift:6.4.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Confirm Swift and prepare the verification tools
+        run: |
+          set -euo pipefail
+          source /etc/os-release
+          [[ "$ID" == ubuntu && "$VERSION_ID" == 24.04 ]]
+          [[ "$(id -u ubuntu)" != 0 ]]
+          swift --version | grep -F 'swift-6.4.4-RELEASE'
+          if ! command -v python3 >/dev/null; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
+            apt-get install --no-install-recommends -y python3
+          fi
+          python3 --version
+          git --version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify the package, clean consumer and portable dependencies
+        run: |
+          set -euo pipefail
+          # Runner and container UIDs can differ. Limit Git trust to this checkout
+          # and execute repository code only as the image's unprivileged user.
+          work=$(mktemp -d /tmp/avatcado-swift.XXXXXXXX)
+          mkdir "$work/source" "$RUNNER_TEMP/dist"
+          chown ubuntu:ubuntu "$work" "$work/source" "$RUNNER_TEMP/dist"
+          git -c safe.directory="$GITHUB_WORKSPACE" -C "$GITHUB_WORKSPACE" archive --format=tar HEAD |
+            runuser -u ubuntu -- tar --extract --no-same-owner --directory="$work/source"
+          runuser -u ubuntu -- env -i HOME="$work" PATH="$PATH" LANG=C.UTF-8 GIT_TERMINAL_PROMPT=0 \
+            RUNNER_TEMP="$RUNNER_TEMP" bash -seu <<'VERIFY'
+          set -o pipefail
+          test "$(id -u)" -ne 0
+          cd "$HOME/source"
+          python3 -B scripts/test_gates.py
+          python3 -B scripts/verify.py --out "$RUNNER_TEMP/dist"
+          python3 -B scripts/offline.py fetch --cache "$HOME/vendor"
+          python3 -B scripts/offline.py stage --cache "$HOME/vendor" --out "$HOME/offline"
+          SWIFTCI_USE_LOCAL_DEPS=1 swift build --package-path "$HOME/offline/app" --product GatewayCheck -j 2 --disable-index-store -c release
+          VERIFY
+      - name: Identify the verified distribution
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=("$RUNNER_TEMP"/dist/*.zip)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+          file="${files[0]}"
+          [[ "$(realpath -e "$file")" == "$file" && "$(stat -c %u "$file")" == "$(id -u ubuntu)" ]]
+          name=$(basename "$file")
+          [[ "$name" =~ ^avatcado-swift-[0-9]+\.[0-9]+\.[0-9]+\.zip$ ]]
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+          echo "digest=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: candidate-${{ github.sha }}-${{ steps.package.outputs.digest }}-${{ steps.package.outputs.file }}
+          path: ${{ runner.temp }}/dist/${{ steps.package.outputs.file }}
+          if-no-files-found: error
+          retention-days: 7
