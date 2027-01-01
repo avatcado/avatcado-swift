@@ -113,6 +113,7 @@ struct Client: SensitiveValue {
       group.addTask { try await transport.send(request) }
       group.addTask {
         try await Task.sleep(until: deadline, clock: .continuous)
+        if let status = request.refusal.snapshot { return status }
         throw URLError(.timedOut)
       }
       guard let response = try await group.next() else { throw CancellationError() }

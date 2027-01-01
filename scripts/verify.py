@@ -29,7 +29,7 @@ def check_report(report):
         raise RuntimeError("Missing tests")
     suites = ET.parse(report).findall("testsuite")
     tests = [case.get("name") for suite in suites for case in suite.findall("testcase")]
-    if len(tests) < 28 or any(
+    if len(tests) < 31 or any(
         int(suite.get(key))
         for suite in suites
         for key in ["errors", "failures", "skipped"]
@@ -53,6 +53,9 @@ def check_report(report):
         "asyncBatchBoundsAreEnforcedBeforeDispatch",
         "unknownOptionalFieldsRemainForwardCompatible",
         "signedCallbacksRequireUsableEvidence",
+        "trailingCommasNeverAuthorizeARetryOrSettleAVATCheck",
+        "stalledRefusalPreservesStatusWithoutAuthorizingRetry",
+        "simultaneousClientsKeepTheirOwnCredentialsAndDecisions",
     ]:
         if not any(test.startswith(name + "(") for test in tests):
             raise RuntimeError("Missing test " + name)

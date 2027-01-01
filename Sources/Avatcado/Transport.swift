@@ -11,6 +11,22 @@ public struct HTTPRequest: SensitiveValue {
   public let headers: [String: String]
   public let body: Data?
   public let timeout: Duration
+  let refusal = PendingRefusal()
+}
+
+// Per attempt, shared only between the delegate and the deadline task.
+// A response that has not finished cannot authorize a write retry.
+final class PendingRefusal: @unchecked Sendable {
+  private let lock = NSLock()
+  private var response: HTTPResponse?
+
+  func received(_ head: HTTPURLResponse) {
+    guard head.statusCode >= 300 else { return }
+    let status = HTTPResponse(head: head, body: Data())
+    lock.withLock { response = status }
+  }
+
+  var snapshot: HTTPResponse? { lock.withLock { response } }
 }
 
 public struct HTTPResponse: SensitiveValue {
@@ -22,6 +38,14 @@ public struct HTTPResponse: SensitiveValue {
     self.headers = Dictionary(
       headers.map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { _, _ in "" })
     self.body = body
+  }
+
+  fileprivate init(head: HTTPURLResponse, body: Data) {
+    var headers = [String: String]()
+    for (key, value) in head.allHeaderFields {
+      if let key = key as? String, let value = value as? String { headers[key] = value }
+    }
+    self.init(status: head.statusCode, headers: headers, body: body)
   }
 }
 
@@ -35,10 +59,12 @@ public protocol HTTPTransport: Sendable {
 private final class ResponseDelegate: NSObject, URLSessionDataDelegate, @unchecked Sendable {
   private final class Transfer {
     let continuation: CheckedContinuation<HTTPResponse, any Error>
+    let refusal: PendingRefusal
     var head: HTTPURLResponse?
     var body = Data()
-    init(_ continuation: CheckedContinuation<HTTPResponse, any Error>) {
+    init(_ continuation: CheckedContinuation<HTTPResponse, any Error>, refusal: PendingRefusal) {
       self.continuation = continuation
+      self.refusal = refusal
     }
   }
 
@@ -46,12 +72,12 @@ private final class ResponseDelegate: NSObject, URLSessionDataDelegate, @uncheck
   private var transfers: [Int: Transfer] = [:]
   private let limit = 2 * 1024 * 1024
 
-  func send(_ task: URLSessionDataTask) async throws -> HTTPResponse {
+  func send(_ task: URLSessionDataTask, refusal: PendingRefusal) async throws -> HTTPResponse {
     try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation { continuation in
         let start = lock.withLock {
           guard !Task.isCancelled else { return false }
-          transfers[task.taskIdentifier] = Transfer(continuation)
+          transfers[task.taskIdentifier] = Transfer(continuation, refusal: refusal)
           return true
         }
         if start {
@@ -85,7 +111,11 @@ private final class ResponseDelegate: NSObject, URLSessionDataDelegate, @uncheck
       completionHandler(.cancel)
       return
     }
-    lock.withLock { transfers[dataTask.taskIdentifier]?.head = head }
+    lock.withLock {
+      let transfer = transfers[dataTask.taskIdentifier]
+      transfer?.head = head
+      transfer?.refusal.received(head)
+    }
     completionHandler(.allow)
   }
 
@@ -126,15 +156,10 @@ private final class ResponseDelegate: NSObject, URLSessionDataDelegate, @uncheck
       transfer.continuation.resume(throwing: error)
       return
     }
-    var headers = [String: String]()
-    for (key, value) in head.allHeaderFields {
-      if let key = key as? String, let value = value as? String { headers[key] = value }
-    }
     // A truncated refusal still has a status. Its partial body cannot authorize a retry.
     transfer.continuation.resume(
       returning: HTTPResponse(
-        status: head.statusCode, headers: headers,
-        body: error == nil && !incomplete ? transfer.body : Data()))
+        head: head, body: error == nil && !incomplete ? transfer.body : Data()))
   }
 
   func urlSession(
@@ -149,6 +174,12 @@ private final class ResponseDelegate: NSObject, URLSessionDataDelegate, @uncheck
 public final class URLSessionTransport: HTTPTransport {
   private let session: URLSession
   private let responses = ResponseDelegate()
+
+  init(protocolClass: URLProtocol.Type) {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [protocolClass]
+    session = URLSession(configuration: config, delegate: responses, delegateQueue: nil)
+  }
 
   public init() {
     let config = URLSessionConfiguration.ephemeral
@@ -170,7 +201,7 @@ public final class URLSessionTransport: HTTPTransport {
     message.httpBody = request.body
     message.allHTTPHeaderFields = request.headers
     message.timeoutInterval = request.timeout.timeInterval
-    return try await responses.send(session.dataTask(with: message))
+    return try await responses.send(session.dataTask(with: message), refusal: request.refusal)
   }
 }
 

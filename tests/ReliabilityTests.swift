@@ -242,3 +242,28 @@ private actor Failing: HTTPTransport {
     }
   }
 }
+
+@Test func simultaneousClientsKeepTheirOwnCredentialsAndDecisions() async throws {
+  let clients = try ["one", "two"].map { tenant in
+    try Avatcado(
+      apiKey: "synthetic-" + tenant,
+      transport: Stub { request in
+        await Task.yield()
+        #expect(request.headers["authorization"] == "Bearer synthetic-" + tenant)
+        #expect(request.headers["x-request-id"]?.hasPrefix(tenant + "-") == true)
+        return MockTransport.vat("DE111111111", valid: tenant == "one")
+      })
+  }
+  try await withThrowingTaskGroup(of: Void.self) { jobs in
+    for index in 0..<24 {
+      let first = index.isMultiple(of: 2)
+      let client = clients[first ? 0 : 1]
+      jobs.addTask {
+        let id = (first ? "one-" : "two-") + String(index)
+        let answer = try await client.vat.validate("DE111111111", requestID: id)
+        #expect(answer.data.valid == first)
+      }
+    }
+    try await jobs.waitForAll()
+  }
+}
