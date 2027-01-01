@@ -12,13 +12,19 @@ Validate VAT, Australian GST and EORI numbers, retrieve VAT rates, submit checks
 
 ## Install with Swift Package Manager
 
-This guide covers 0.1.0. You can [run the checkout example](Examples/Checkout) directly from a clone. Once the release tag is available, add this dependency to your own `Package.swift`.
+This guide covers 0.1.0. Use Swift 6.2.1 on macOS 14 or later or Swift 6.4.4 on Linux. For your server application, add the following dependency to `Package.swift`.
 
 ```swift-package
-.package(url: "https://github.com/avatcado/avatcado-swift.git", from: "0.1.0")
+.package(url: "https://github.com/avatcado/avatcado-swift.git", exact: "0.1.0")
 ```
 
-Add `.product(name: "Avatcado", package: "avatcado-swift")` to your server target. The [example manifest](Examples/Checkout/Package.swift) uses the package from the repository root. Apple platforms use CryptoKit. Linux uses Apple's Swift Crypto. Use Swift 6.2.1 on macOS or Swift 6.4.4 on Linux.
+Add `.product(name: "Avatcado", package: "avatcado-swift")` to your target's dependencies. Run `swift package resolve` from the directory containing `Package.swift` and commit `Package.resolved` with your application. macOS uses CryptoKit. Linux uses Apple's Swift Crypto.
+
+To try the [checkout example](Examples/Checkout) from a clone, run `swift run --package-path Examples/Checkout Checkout` at the repository root. Its [manifest](Examples/Checkout/Package.swift) uses the local SDK. The default run uses only simulated responses.
+
+### Upgrade safely
+
+Before 1.0, a new minor release can introduce incompatible changes. Review the [release notes](https://github.com/avatcado/avatcado-swift/releases) and [compatibility policy](COMPATIBILITY.md) before changing the exact version. Run `swift package resolve` again, inspect the changes to `Package.resolved` and test your server on its deployment platform before committing both files.
 
 ### First check, entirely offline
 

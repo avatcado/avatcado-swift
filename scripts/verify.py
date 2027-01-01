@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "avatcado-swift-0.1.0.zip"
 LOCAL = '.package(name: "avatcado-swift", path: "../..")'
 DEPENDENCY = (
-    '.package(url: "https://github.com/avatcado/avatcado-swift.git", from: "0.1.0")'
+    '.package(url: "https://github.com/avatcado/avatcado-swift.git", exact: "0.1.0")'
 )
 
 
@@ -103,6 +103,17 @@ def consumer_manifest(source):
     return source.replace(LOCAL, '.package(path: "../avatcado-swift")')
 
 
+def readme_examples(readme):
+    flags = re.MULTILINE | re.DOTALL
+    install = re.findall(r"^```swift-package\n(.*?)^```$", readme, flags)
+    if install != [DEPENDENCY + "\n"] or readme.count(".package(") != 1:
+        raise RuntimeError("Missing or stale README dependency")
+    snippets = re.findall(r"^```swift\n(.*?)^```$", readme, flags)
+    if len(snippets) != 3:
+        raise RuntimeError("Missing or stale README examples")
+    return snippets
+
+
 def consume(package, app):
     shutil.copytree(
         ROOT / "Examples/Checkout",
@@ -123,12 +134,7 @@ def consume(package, app):
         if target == "GatewayCheck":
             shutil.copy(ROOT / "tests/Contract.swift", destination)
         if target == "READMECheck":
-            readme = (ROOT / "README.md").read_text()
-            snippets = re.findall(
-                r"^```swift\n(.*?)^```", readme, re.MULTILINE | re.DOTALL
-            )
-            if len(snippets) != 3 or DEPENDENCY not in readme:
-                raise RuntimeError("Missing or stale README examples")
+            snippets = readme_examples((ROOT / "README.md").read_text())
             for idx, snippet in enumerate(snippets):
                 (destination / f"Example{idx}.swift").write_text(snippet)
         line = f'.executableTarget(name:"{target}",dependencies:[.product(name:"Avatcado",package:"avatcado-swift")]),'
